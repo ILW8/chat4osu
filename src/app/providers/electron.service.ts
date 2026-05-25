@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 
 // If you import a module but never use any of the imported values other than as TypeScript types,
 // the resulting javascript file will look as if you never imported the module at all.
-import { ipcRenderer, webFrame, remote, shell, dialog } from 'electron';
+import { ipcRenderer, webFrame, shell } from 'electron';
+import type * as ElectronRemote from '@electron/remote';
 import { autoUpdater } from 'electron-updater';
 import log from 'electron-log';
 import * as childProcess from 'child_process';
@@ -15,9 +16,9 @@ import { StorageService } from './storage.service';
 @Injectable({ providedIn: 'root' })
 export class ElectronService {
   ipcRenderer: typeof ipcRenderer;
-  dialog: typeof dialog;
+  dialog: typeof ElectronRemote.dialog;
   webFrame: typeof webFrame;
-  remote: typeof remote;
+  remote: typeof ElectronRemote;
   childProcess: typeof childProcess;
   autoUpdater: typeof autoUpdater;
   log: typeof log;
@@ -29,7 +30,7 @@ export class ElectronService {
     if (this.isElectron()) {
       this.ipcRenderer = window.require('electron').ipcRenderer;
       this.webFrame = window.require('electron').webFrame;
-      this.remote = window.require('electron').remote;
+      this.remote = window.require('@electron/remote');
       this.shell = window.require('electron').shell;
       this.childProcess = window.require('child_process');
       this.fs = window.require('fs');
@@ -122,7 +123,7 @@ export class ElectronService {
     this.autoUpdater.on('download-progress', progressObj => {
       let log_message = `Download speed: ${
         progressObj.bytesPerSecond
-        } - Downloaded ${parseInt(progressObj.percent, 10)} %`;
+        } - Downloaded ${Math.floor(progressObj.percent)} %`;
       log_message = `${log_message} (${progressObj.transferred}/${
         progressObj.total
         })`;

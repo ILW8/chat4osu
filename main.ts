@@ -1,6 +1,8 @@
 import { app, BrowserWindow, shell } from 'electron';
 import * as path from 'path';
 import * as url from 'url';
+import * as remoteMain from '@electron/remote/main';
+remoteMain.initialize();
 
 let win;
 const args = process.argv.slice(1);
@@ -27,16 +29,18 @@ function createWindow() {
     autoHideMenuBar: !serve,
     webPreferences: {
       nodeIntegration: true,
-      allowRunningInsecureContent: (serve),
-      enableRemoteModule: true
+      contextIsolation: false,
+      allowRunningInsecureContent: serve
     },
     icon: iconPath
   });
 
+  remoteMain.enable(win.webContents);
+
   // Handle external links
-  win.webContents.on('new-window', async (event, link) => {
-    event.preventDefault();
-    await shell.openExternal(link);
+  win.webContents.setWindowOpenHandler(({ url: link }) => {
+    shell.openExternal(link);
+    return { action: 'deny' };
   });
 
   // Set the menu to null so we can remove default shortcuts like CTRL + W
@@ -69,8 +73,6 @@ function createWindow() {
 }
 
 try {
-  app.allowRendererProcessReuse = true;
-
   // This method will be called when Electron has finished
   // initialization and is ready to create browser windows.
   // Some APIs can only be used after this event occurs.
