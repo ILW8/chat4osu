@@ -22,8 +22,7 @@
     "!.angular-cli.json",
     "!_config.yml",
     "!karma.conf.js",
-    "!tsconfig.json",
-    "!tslint.json"
+    "!tsconfig.json"
   ],
   "win": {
     "icon": "dist/favicon.ico",

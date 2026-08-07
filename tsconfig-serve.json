@@ -9,6 +9,7 @@
     "typeRoots": [
       "node_modules/@types"
     ],
+    "types": ["node", "electron"],
     "lib": [
       "es2017",
       "es2016",
